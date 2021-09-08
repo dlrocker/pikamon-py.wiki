@@ -39,12 +39,12 @@ Then this is something you could explore. There is a healthy ecosystem around Ku
 # The Bot
 I want to explain a bit more about what is happening in the bot. As noted in the diagram and the discussion above, our bot is running in a Docker container (which is running on Raspberry Pi). The Docker container which contains the bot has two components:
 1. The Bot itself
-1. A SQL server, specifically SQLite
+1. A SQL component, specifically SQLite
 
-The bot, as you can probably guess, handles the application logic which includes processing user messages and interacting with the Discord server. The more interesting part is the SQLite server. We shall now discuss that.
+The bot, as you can probably guess, handles the application logic which includes processing user messages and interacting with the Discord server. The more interesting part is SQLite.
 
-First, SQLite is a very lightweight database for SQL. You can learn more about it on the [SQLite Home Page](https://www.sqlite.org/index.html). Having a database gives us the following:
-- Persistence, but only if our Docker container _mounts_ the SSD volume on Raspberry Pi
+You can learn more about it on the [SQLite Home Page](https://www.sqlite.org/index.html). Having a database gives us the following:
+- Persistence, but only if our application has access to a persistent volume, such as the SSD volume on Raspberry Pi
 - A SQL model for storing and retrieving application data
 
 The last part is really the key here. It is true that since this is a relatively small time bot, we could probably get away with flat files. In fact, to start we could hold the entire set of data we need in memory. This would include items such as all the Pokemon a user has ever caught. However, if this bot is on, and users use it, for a long time then would could theoretically run out of memory (especially on a already low hardware Raspberry Pi). If we use a database, then we won't have to hold as much information in memory, though there will be a bit of latency added. We also get the following benefits (to name a few):
@@ -57,7 +57,12 @@ The last part is really the key here. It is true that since this is a relatively
 
 Right now our data model, discussed in the [Data Model](https://github.com/dlrocker/pikamon-py/wiki/Data-Model) wiki page, is rather simple. However, we will certainly still maintain some of the benefits that a SQL database gives us.
 
-Finally, let's discuss the question "Why SQLite"? First, it is important to understand that this is a light weight bot. We _shouldn't_ need massive amounts of hardware to run it. Consequently, we want to avoid databases that consume lots of resources (MongoDb, Db2, Oracle, MySQL). While these aren't necessarily resource intensive for normal applications, they are excessive for this application (especially compared to SQLite).
+Finally, let's discuss the question "Why SQLite"? First, it is important to understand that this is a light weight bot. We _shouldn't_ need massive amounts of hardware to run it. Consequently, we want to avoid databases that consume lots of resources (MongoDb, Db2, Oracle, MySQL). While these aren't necessarily resource intensive for normal applications, they are excessive for this application (especially compared to SQLite). From the [SQLite documentation](https://www.sqlite.org/different.html):
+> SQLite does not need to be "installed" before it is used. There is no "setup" procedure. There is no server process that needs to be started, stopped, or configured. There is no need for an administrator to create a new database instance or assign access permissions to users. SQLite uses no configuration files. Nothing needs to be done to tell the system that SQLite is running. No actions are required to recover after a system crash or power failure. There is nothing to troubleshoot.
+
+There is one feature in particular that makes SQLite a attractive option, and that is that it is serverless. SQLite will access the database and perform reads and writes directly from the database files on disk.
+- Advantages: No real installation or configuration needed. This makes deployment exceptionally easy.
+- Disadvantages: Cannot protect as well against client code bugs. However, this isn't "mission critical" software so this is okay for our bot.
 
 The other natural question is why a SQL database over a NoSQL database? Here are a few reasons as to why we went with a SQL over a NoSQL database:
 1. We know our data model ahead of time
