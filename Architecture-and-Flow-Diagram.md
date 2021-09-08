@@ -59,7 +59,15 @@ Right now our data model, discussed in the [Data Model](https://github.com/dlroc
 
 Finally, let's discuss the question "Why SQLite"? First, it is important to understand that this is a light weight bot. We _shouldn't_ need massive amounts of hardware to run it. Consequently, we want to avoid databases that consume lots of resources (MongoDb, Db2, Oracle, MySQL). While these aren't necessarily resource intensive for normal applications, they are excessive for this application (especially compared to SQLite).
 
-The other natural question is why a SQL database over a NoSQL database?
+The other natural question is why a SQL database over a NoSQL database? Here are a few reasons as to why we went with a SQL over a NoSQL database:
+1. We know our data model ahead of time
+1. Our data is structured - as the application we define it and its schema
+1. We will be doing multi-row transactions (example: listing all of the Pokemon a user has caught)
+1. Better suited for complex queries requiring multiple fields
+1. Has ACID transactions, though this is slightly less important for this use case
+1. Is better when scaled up with more hardware (NoSQL tends to scale more horizontally). Since we aren't going to run our bot on a distributed cluster, this is a advantage.
+
+Since we are going to have a mostly static application/data model, and since we won't be storing documents, the advantages of NoSQL don't really make a lot of sense for this bot. As a result, SQLite was chosen.
 
 # Raspberry Pi Recommendations
 The recommended size of Raspberry Pi, including the recommended model, has not yet been decided. The reason is that while this bot is expected to be light weight, the estimation of CPUs/RAM needed has not yet been completed. It is currently _assumed_ that at least the [4GB model of Raspberry Pi](https://www.raspberrypi.org/products/raspberry-pi-4-model-b/) is sufficient. However, it is yet to be determined whether the 2GB model may make more sense.
